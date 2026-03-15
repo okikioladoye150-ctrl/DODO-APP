@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DODO App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f5f5f5;
+    }
+    .container {
+      padding: 20px;
+      text-align: center;
+      max-width: 400px;
+      margin: auto;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .editor {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .template-item {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .chatbot {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 10px;
+      display: none;
+    }
+    .chat-log {
+      height: 200px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .chat-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+  </style>
+  <script src="https:                                                                         
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="login-page" class="container">
+    <h2>Login to Wink</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Sign In</button>
+    <p>Or login with:</p>
+    <button>Google</button>
+    <button>Facebook</button>
+  </div>
+
+  <!-- Editor Page -->
+  <div id="editor-page" class="container editor" style="display: none;">
+    <img id="image" src="">
+    <input type="file" id="upload" accept="image/*">
+    <div>
+      <button onclick="applyFilter('saturation')">Saturation</button>
+      <button onclick="applyFilter('cartoon')">Cartoon</button>
+      <button onclick="applyFilter('brightness')">Brightness</button>
+      <button onclick="applyFilter('sharp')">Sharp</button>
+      <button onclick="applyFilter('blur')">Blur</button>
+      <button onclick="enhance()">Enhance</button>
+      <button onclick="changeBackground()">Change BG</button>
+      <button onclick="faceswap()">Faceswap</button>
+      <button onclick="addText()">Add Text</button>
+      <button onclick="addSticker()">Sticker</button>
+      <button onclick="autoGenerate()">Auto Generate</button>
+      <button onclick="showTemplates()">Templates</button>
+      <button onclick="saveImage()">Save</button>
+    </div>
+    <div id="templates" style="display: none;">
+      <h3>Templates</h3>
+      <div class="template-grid">
+        <div class="template-item" onclick="applyTemplate('template1')">Template 1</div>
+        <div class="template-item" onclick="applyTemplate('template2')">Template 2</div>
+        <div class="template-item" onclick="applyTemplate('template3')">Template 3</div>
+        <div class="template-item" onclick="applyTemplate('template4')">Template 4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot UI -->
+  <div id="chatbot" class="chatbot">
+    <h3>DODO Bot</h3>
+    <div id="chat-log" class="chat-log"></div>
+    <input id="chat-input" class="chat-input" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+  <button onclick="toggleChatbot()">Chat with Bot</button>
+
+  <script>
+    const loginPage = document.getElementById('login-page');
+    const editorPage = document.getElementById('editor-page');
+    const img = document.getElementById('image');
+    const upload = document.getElementById('upload');
+    let currentFilter = '';
+
+    function login() {
+      editorPage.style.display = 'block';
+      loginPage.style.display = 'none';
+    }
+
+    upload.onchange = (e) => {
+      img.src = URL.createObjectURL(e.target.files[0]);
+    };
+
+    function applyFilter(type) {
+      if (type === 'saturation') currentFilter = 'saturate(1.5)';
+      else if (type === 'cartoon') currentFilter = 'contrast(1.5) grayscale(1)';
+      else if (type === 'brightness') currentFilter = 'brightness(1.2)';
+      else if (type === 'sharp') currentFilter = 'contrast(1.5)';
+      else if (type === 'blur') currentFilter = 'blur(2px)';
+      img.style.filter = currentFilter;
+    }
+
+    function enhance() { img.style.filter = 'contrast(1.2) brightness(1.1)'; }
+    function changeBackground() { document.body.style.background = '#ffcccc'; }
+    async function faceswap() {
+      await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/models');
+      const detection = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions());
+      if (detection) {
+        alert('Face detected! 🎉');
+      } else {
+        alert('No face detected 😅');
+      }
+    }
+    function addText() { alert('Add text feature coming soon!'); }
+    function addSticker() {
+      const sticker = prompt('Enter sticker URL:');
+      if (sticker) {
+        const stickerEl = document.createElement('img');
+        stickerEl.src = sticker;
+        stickerEl.style.position = 'absolute';
+        stickerEl.style.width = '50px';
+        document.body.appendChild(stickerEl);
+      }
+    }
+    function autoGenerate() { alert('Auto generate feature coming soon!'); }
+    function showTemplates() { document.getElementById('templates').style.display = 'block'; }
+    function applyTemplate(template) { alert(`Applying ${template}...`); }
+    function saveImage() { /* save logic */ }
+
+    function toggleChatbot() {
+      document.getElementById('chatbot').style.display = 
+        document.getElementById('chatbot').style.display === 'block' ? 'none' : 'block';
+    }
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value;
+      if (msg.trim()) {
+        document.getElementById('chat-log').innerHTML += `<p>You: ${msg}</p>`;
+        let reply = getBotReply(msg);
+        document.getElementById('chat-log').innerHTML += `<p>Bot: ${reply}</p>`;
+        input.value = '';
+        document.getElementById('chat-log').scrollTop = document.getElementById('chat-log').scrollHeight;
+      }
+    }
+    function getBotReply(msg) {
+      msg = msg.toLowerCase();
+      if (msg.includes('hi') || msg.includes('hello')) return 'Hey there! 😄';
+      if (msg.includes('how are you')) return 'I'm doing wink-tastic! 😎';
+      if (msg.includes('wink')) return 'Wink wink! 🤑';
+      return 'Echo: ' + msg;
+    }
+  </script>
+</body>
+</html>
